@@ -26,7 +26,7 @@ Downloaded evaluation ISOs from Microsoft:
 - Windows Server 2022 (SERVER_EVAL_x64FRE_en-us.iso)
 - Windows 11 (Windows11_Client_x64_en-us_26300_9457.iso)
 
-![ISOs downloaded](screenshots/01-isos-downloaded.png)
+![ISOs downloaded](01-isos-downloaded.png)
 
 ---
 
@@ -37,35 +37,35 @@ Created a VM in VirtualBox named DC01:
 - *Disk:* 50 GB
 - *Adapters:* Host-only (192.168.56.10) + NAT
 
-![DC01 VM created](screenshots/02-dc01-vm-created.png)
+![DC01 VM created](02-dc01-vm-created.png)
 
 ---
 
 ### Step 3: Install Windows Server 2022
 Selected *Windows Server 2022 Standard Evaluation (Desktop Experience)* during setup to get the full graphical interface.
 
-![Server edition selection](screenshots/03-server-edition-selection.png)
+![Server edition selection](03-server-edition-selection.png)
 
 ---
 
 ### Step 4: Set Administrator Password
 Set a strong Administrator password on first boot.
 
-![Admin password screen](screenshots/05-admin-password-screen.png)
+![Admin password screen](05-admin-password-screen.png)
 
 ---
 
 ### Step 5: First Login and Server Manager
 Logged in as LAB\Administrator. Server Manager opened automatically.
 
-![Server desktop first login](screenshots/06-server-desktop-first-login.png)
+![Server desktop first login](06-server-desktop-first-login.png)
 
 ---
 
 ### Step 6: Rename the Server
 Renamed the computer to DC01 via Server Manager → Local Server → Computer Name.
 
-![DC01 renamed](screenshots/07-dc01-renamed.png)
+![DC01 renamed](07-dc01-renamed.png)
 
 ---
 
@@ -80,44 +80,44 @@ Configured a static IP on the host-only adapter:
 ### Step 8: Install Active Directory Domain Services
 Used Server Manager → Add Roles and Features to install the *Active Directory Domain Services* role.
 
-![AD DS role installed](screenshots/09-adds-role-installed.png)
+![AD DS role installed](09-adds-role-installed.png)
 
 ---
 
 ### Step 9: Promote DC01 to Domain Controller
 Used the post-deployment wizard to promote DC01 as the first domain controller in a new forest named lab.local.
 
-![Forest configuration](screenshots/10-forest-config.png)
+![Forest configuration](10-forest-config.png)
 
-![Prerequisites check passed](screenshots/11-prerequisites-check.png)
+![Prerequisites check passed](11-prerequisites-check.png)
 
 ---
 
 ### Step 10: Domain Controller Login Confirmed
 After restart, the login screen showed LAB\Administrator, confirming the domain was created successfully.
 
-![DC login showing LAB domain](screenshots/12-dc-login-lab-local.png)
+![DC login showing LAB domain](12-dc-login-lab-local.png)
 
 ---
 
 ### Step 11: Verify Domain with PowerShell
 Ran Get-ADDomain in PowerShell to confirm DNSRoot: lab.local and NetBIOSName: LAB.
 
-![Get-ADDomain output](screenshots/13-get-addomain-output.png)
+![Get-ADDomain output](13-get-addomain-output.png)
 
 ---
 
 ### Step 12: Open Active Directory Users and Computers
 Opened ADUC via Server Manager → Tools to manage the domain.
 
-![ADUC opened](screenshots/14-aduc-opened.png)
+![ADUC opened](14-aduc-opened.png)
 
 ---
 
 ### Step 13: Create an Organisational Unit
 Created an OU named Corp under lab.local to hold lab users, simulating a company department structure.
 
-![Corp OU created](screenshots/15-corp-ou-created.png)
+![Corp OU created](15-corp-ou-created.png)
 
 ---
 
@@ -130,7 +130,7 @@ Created three users inside the Corp OU with intentionally weak passwords to simu
 | jdoe | Jane Doe | Welcome1 | Standard user |
 | svc_sql | SQL Service | Summer2026 | Service account |
 
-![Lab users created](screenshots/16-lab-users-created.png)
+![Lab users created](16-lab-users-created.png)
 
 ---
 
@@ -144,7 +144,7 @@ setspn -L svc_sql
 
 This simulates a real SQL Server service account — the kind attackers actively target.
 
-![SPN registered](screenshots/17-spn-registered.png)
+![SPN registered](17-spn-registered.png)
 
 ---
 
@@ -155,7 +155,7 @@ Created a Windows 11 VM:
 - *Disk:* 60 GB
 - *Adapters:* Host-only + NAT
 
-![Client01 VM created](screenshots/18-client01-vm-created.png)
+![Client01 VM created](18-client01-vm-created.png)
 
 ---
 
@@ -177,14 +177,14 @@ Joined Client01 to lab.local via Settings → System → About → Advanced syst
 
 Authenticated with LAB\Administrator credentials.
 
-![Welcome to lab.local domain](screenshots/22-client-joined-domain.png)
+![Welcome to lab.local domain](22-client-joined-domain.png)
 
 ---
 
 ### Step 20: Verify Domain Login on Client01
 After restart, logged in as LAB\jsmith with password Password1. Login succeeded, confirming Client01 is a full domain member.
 
-![Client domain login success](screenshots/23-client-domain-login-success.png)
+![Client domain login success](23-client-domain-login-success.png)
 
 ---
 
@@ -210,7 +210,7 @@ enum4linux-ng -A 192.168.56.10
 - User and group enumeration *blocked* — STATUS_ACCESS_DENIED
 - Anonymous LDAP bind *blocked* — modern default configuration
 
-![nmap DC01 scan](screenshots/24-nmap-dc01-scan.png)
+![nmap DC01 scan](24-nmap-dc01-scan.png)
 
 *Lesson:* A well-configured domain controller blocks most unauthenticated enumeration. Attackers need at least one valid credential to go further.
 
@@ -231,7 +231,7 @@ ldapsearch -x -H ldap://192.168.56.10 -D "jdoe@lab.local" -w 'Welcome1' \
 - jsmith, jdoe, svc_sql
 - Machine accounts DC01$, PC01$
 
-![Authenticated LDAP enumeration](screenshots/25-ldap-authenticated-enum.png)
+![Authenticated LDAP enumeration](25-ldap-authenticated-enum.png)
 
 *Lesson:* A single low-privilege account with a weak password gives an attacker a complete map of every account in the domain. This is why credential hygiene matters for every account, not just admins.
 
@@ -254,7 +254,7 @@ KRB_AP_ERR_SKEW (Clock skew too great)
 
 *Root cause:* DC01 (Pacific Standard Time) and Kali (Eastern Standard Time) had a 3-hour UTC offset, exceeding Kerberos' strict 5-minute timestamp tolerance — a security control designed to prevent ticket replay attacks.
 
-![Kerberoasting attempt and clock skew error](screenshots/26-kerberoasting-attempt-clockskew.png)
+![Kerberoasting attempt and clock skew error](26-kerberoasting-attempt-clockskew.png)
 
 *Lesson:* Kerberoasting requires both machines to have synchronised clocks. This is a real operational constraint that attackers and defenders both navigate. The clock-skew protection exists specifically to prevent replayed Kerberos tickets — a fundamental part of why Kerberos is considered secure.
 
@@ -279,7 +279,7 @@ netexec smb 192.168.56.10 -u users.txt -p passwords.txt
 
 The Administrator account's password was in the list. Full domain admin access confirmed.
 
-![Password spray success](screenshots/27-password-spray-success.png)
+![Password spray success](27-password-spray-success.png)
 
 *Lesson:* Password spraying tries one password at a time across many accounts, staying below lockout thresholds. A single weak password on a privileged account undoes every other security control in the environment. This is one of the most common real-world initial access techniques.
 
@@ -308,7 +308,7 @@ nt authority\system
 
 Full SYSTEM-level access on the domain controller — the highest privilege level on Windows.
 
-![SYSTEM shell on DC01 via psexec](screenshots/28-psexec-system-shell.png)
+![SYSTEM shell on DC01 via psexec](28-psexec-system-shell.png)
 
 *Full attack chain:*
 1. Unauthenticated scan → blocked (good hardening)
@@ -331,7 +331,7 @@ After completing the attacks, switched to the *defender's perspective* using Win
 
 *Result:* 4 failed logon events on 11/22/2026 — the exact timestamps matching the password spray attempts before the correct password was found.
 
-![Failed logon events 4625](screenshots/29-event4625-failed-logons.png)
+![Failed logon events 4625](29-event4625-failed-logons.png)
 
 *SOC significance:* Multiple 4625 events across different accounts in a short time window is the signature pattern of a password spray. A SIEM rule alerting on "5+ failed logons across 3+ accounts within 5 minutes from the same source IP" would have caught this.
 
@@ -343,7 +343,7 @@ After completing the attacks, switched to the *defender's perspective* using Win
 
 *Result:* 2,759 successful logon events, with the attacker's successful Administrator logon visible immediately after the failed attempts.
 
-![Successful logon event 4624](screenshots/30-event4624-successful-logon.png)
+![Successful logon event 4624](30-event4624-successful-logon.png)
 
 *SOC significance:* A 4624 event immediately following a cluster of 4625 events from the same source is a strong indicator of a successful spray-and-access sequence. Correlating both event IDs is a core SOC detection workflow.
 
@@ -355,7 +355,7 @@ After completing the attacks, switched to the *defender's perspective* using Win
 
 *Result:* Service named kCIa installed by LAB\Administrator on 12/6/2026 — the exact service name that appeared in the psexec terminal output during the attack.
 
-![psexec service installation event 7045](screenshots/31-event7045-psexec-service.png)
+![psexec service installation event 7045](31-event7045-psexec-service.png)
 
 *SOC significance:* PsExec always creates a randomly named service on the target. Event ID 7045 showing a randomly named service installed by a user account (not SYSTEM or a known service manager) is a high-confidence indicator of psexec or similar lateral movement tools. This is a Tier 1 escalation event in any mature SOC.
 
